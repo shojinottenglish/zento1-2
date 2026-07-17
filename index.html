@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全統高1英語 直前対策 5Days</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; background-color: #f8fafc; color: #334155; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* 選択肢のホバー時のアニメーション */
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:active { transform: scale(0.98); }
+
+        /* 追加スタイル：スクロールバーとデザイン要素 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .app-container { background: radial-gradient(circle at top right, #e0e7ff, #f8fafc); }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.4); }
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; transition: all 0.2s; box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.39); }
+        .btn-primary:hover { box-shadow: 0 6px 20px rgba(99, 102, 241, 0.23); transform: translateY(-2px); }
+        .btn-primary:active { transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const quizData = {
+            day1: [
+                { q: "We discussed (　) the new project.", options: ["about", "on", "for", "不要"], answer: 3, exp: "【正解：不要】discussは「〜について話し合う」という意味の他動詞です。直後に目的語をとるため前置詞は不要です。about（〜について）、on（〜に関して）、for（〜のために）を入れるのは典型的な誤りです。" },
+                { q: "He entered (　) the living room quietly.", options: ["into", "to", "in", "不要"], answer: 3, exp: "【正解：不要】enterは「〜に入る」という他動詞です。into（〜の中へ）、to（〜へ）、in（〜の中に）は不要です。※ただし「事業・交渉などを始める」という意味の場合は enter into を使います。" },
+                { q: "She married (　) a doctor last year.", options: ["with", "to", "for", "不要"], answer: 3, exp: "【正解：不要】marryは「〜と結婚する」という他動詞です。with（〜と一緒に）、to（〜へ）、for（〜のために）は不要です。※be married to 〜（〜と結婚している）という受動態の形とは区別しましょう。" },
+                { q: "The boy resembles (　) his father.", options: ["with", "to", "like", "不要"], answer: 3, exp: "【正解：不要】resembleは「〜に似ている」という他動詞です。with、to、like（〜のように）などの前置詞は不要です。take after と同じ意味になります。" },
+                { q: "The train approached (　) the station.", options: ["to", "at", "near", "不要"], answer: 3, exp: "【正解：不要】approachは「〜に近づく」という他動詞です。to、at、near（〜の近くに）は不要です。" },
+                { q: "He apologized (　) his teacher for being late.", options: ["to", "for", "with", "不要"], answer: 0, exp: "【正解：to】apologizeは「謝る」という意味の自動詞です。「人」に謝る場合は to 人 を用います。for は「理由（〜のことで）」を表し、with や前置詞不要（他動詞扱い）は誤りです。" },
+                { q: "He apologized to his teacher (　) being late.", options: ["to", "for", "with", "不要"], answer: 1, exp: "【正解：for】「〜のことで謝る」という「理由」を表す場合は for を用います。to は「謝る相手」を示します。with や不要は誤りです。" },
+                { q: "My sister graduated (　) high school.", options: ["from", "of", "in", "不要"], answer: 0, exp: "【正解：from】graduateは「卒業する」という意味の自動詞です。「〜を卒業する」は graduate from となります。of や in、前置詞不要は誤りです。" },
+                { q: "We reached (　) the top of the mountain.", options: ["at", "to", "in", "不要"], answer: 3, exp: "【正解：不要】reachは「〜に到着する」という他動詞です。arrive at や get to と同じ意味ですが、reach の直後に at, to, in などの前置詞は不要です。" },
+                { q: "I belong (　) the tennis club.", options: ["to", "in", "at", "不要"], answer: 0, exp: "【正解：to】belong toで「〜に所属している、〜の所有物である」という意味の自動詞です。in や at、前置詞不要は誤りです。また、状態を表すので進行形にできません。" },
+                { q: "He attended (　) the meeting.", options: ["at", "to", "in", "不要"], answer: 3, exp: "【正解：不要】attendは「（会議や授業）に出席する」という他動詞です。at, to, in は不要です。※attend to 〜（〜に注意を払う）という別の意味の熟語と区別しましょう。" },
+                { q: "I strongly object (　) the plan.", options: ["to", "against", "on", "不要"], answer: 0, exp: "【正解：to】object to 〜 で「〜に反対する」という意味の自動詞です。このtoは前置詞なので後ろに名詞が続きます。against や on、前置詞不要は誤りです。" },
+                { q: "She complained (　) the bad service.", options: ["about", "on", "for", "不要"], answer: 0, exp: "【正解：about】complain about（または of）〜 で「〜について不平を言う」という意味の自動詞です。on, for, 前置詞不要は誤りです。" },
+                { q: "They agreed (　) my proposal.", options: ["to", "with", "at", "不要"], answer: 0, exp: "【正解：to】agree to 〜 は「（提案・計画など）に同意する」という意味です。with は「（人・意見）に賛成する」場合に使います。at や前置詞不要は誤りです。" },
+                { q: "I completely agree (　) you.", options: ["to", "with", "at", "不要"], answer: 1, exp: "【正解：with】agree with 〜 は「（人・意見）に賛成する、同意する」という意味です。to は「提案」への同意に使います。at や前置詞不要は誤りです。" },
+                { q: "The committee consists (　) five members.", options: ["of", "in", "from", "不要"], answer: 0, exp: "【正解：of】consist of 〜 で「〜から成り立つ」という意味の自動詞です。in（consist in＝〜に存在する）、from、前置詞不要は誤りです。状態動詞なので進行形になりません。" },
+                { q: "I (　) the answer right now.", options: ["am knowing", "know", "knows", "knew"], answer: 1, exp: "【正解：know】know（知っている）は状態を表す動詞なので、right now があっても進行形（am knowing）にはしません。主語がIなのでknowsは不可、現在はnowなのでknewは不可です。" },
+                { q: "She (　) a beautiful car.", options: ["is owning", "owns", "own", "owned"], answer: 1, exp: "【正解：owns】own（所有している）は状態動詞であり、進行形（is owning）にはしません。主語がShe（三人称単数）なのでownsとなります。ownや、現在形が相応しい文脈でのownedは不可です。" },
+                { q: "We arrived (　) the station on time.", options: ["at", "in", "to", "不要"], answer: 0, exp: "【正解：at】arriveは自動詞なので arrive at (比較的狭い場所) / arrive in (都市や国など) のように前置詞を伴います。stationなので at が適切です。to や前置詞不要は誤りです。" },
+                { q: "I searched (　) my lost keys everywhere.", options: ["for", "to", "in", "不要"], answer: 0, exp: "【正解：for】search for 〜 で「〜を探し求める」という意味の自動詞の用法になります。to, in は不可。search the room (部屋を捜索する) のような他動詞の用法と区別しましょう。" },
+                { q: "Please answer (　) my question.", options: ["to", "for", "with", "不要"], answer: 3, exp: "【正解：不要】answerは「〜に答える」という他動詞なので前置詞は不要です。reply to と混同して to を入れたり、for, with を入れるのは誤りです。" },
+                { q: "He mentioned (　) the incident.", options: ["about", "of", "to", "不要"], answer: 3, exp: "【正解：不要】mentionは「〜について言及する」という他動詞です。about や of を入れるのは典型的な誤りです。to も不要です。" },
+                { q: "I consider (　) him a genius.", options: ["as", "to", "for", "不要"], answer: 3, exp: "【正解：不要】consider O C で「OをCとみなす」という第5文型を作ります。as や to, for などの前置詞は不要です。" },
+                { q: "She left (　) Tokyo for Osaka.", options: ["from", "of", "to", "不要"], answer: 3, exp: "【正解：不要】leave O で「O（出発地）を離れる、出発する」という他動詞になります。from や of, to などの前置詞は不要です。" },
+                { q: "She left Tokyo (　) Osaka.", options: ["to", "for", "toward", "不要"], answer: 1, exp: "【正解：for】leave A for B で「B（目的地）に向けてAを出発する」という意味になります。目的地を表すのは for です。to や toward, 前置詞不要は誤りです。" },
+                { q: "He survived (　) the terrible accident.", options: ["from", "in", "through", "不要"], answer: 3, exp: "【正解：不要】surviveは「（事故や災害）を生き延びる」という他動詞です。from, in, through などの前置詞は不要です。" },
+                { q: "You must obey (　) the traffic rules.", options: ["to", "at", "for", "不要"], answer: 3, exp: "【正解：不要】obeyは「〜に従う」という他動詞です。to, at, for などの前置詞は不要です。" },
+                { q: "They opposed (　) the new law.", options: ["to", "against", "on", "不要"], answer: 3, exp: "【正解：不要】opposeは「〜に反対する」という他動詞です。to, against, on などの前置詞は不要です。自動詞の object to としっかり区別しましょう。" },
+                { q: "I (　) him to be honest.", options: ["am believing", "believe", "believes", "believed"], answer: 1, exp: "【正解：believe】believe（信じている）は状態動詞なので、進行形（am believing）にはしません。主語がIなのでbelievesは不可、文脈的に現在形が適切です。" },
+                { q: "The box (　) ten apples.", options: ["is containing", "contains", "contain", "contained"], answer: 1, exp: "【正解：contains】contain（含んでいる）は状態動詞なので進行形（is containing）にしません。主語がThe box（三人称単数）なので contains となります。" },
+                { q: "I will contact (　) you later.", options: ["to", "with", "for", "不要"], answer: 3, exp: "【正解：不要】contactは「〜と連絡をとる」という他動詞です。with や to, for などの前置詞は不要です。" },
+                { q: "We will approach (　) the problem carefully.", options: ["to", "toward", "on", "不要"], answer: 3, exp: "【正解：不要】approachは他動詞です。物理的な接近（駅に近づく等）だけでなく、抽象的な「問題などに取り組む」場合でも to や toward などの前置詞は不要です。" },
+                { q: "He arrived (　) London yesterday.", options: ["at", "in", "to", "不要"], answer: 1, exp: "【正解：in】都市や国など広い場所への到着は arrive in を用います。駅などの比較的狭い地点は arrive at です。to や前置詞不要は誤りです。" },
+                { q: "She smiled (　) me.", options: ["at", "to", "with", "不要"], answer: 0, exp: "【正解：at】smile at 〜 で「〜に微笑みかける」という意味になります。対象を表す at を用います。to, with, 前置詞不要は誤りです。" },
+                { q: "I listened (　) the radio all night.", options: ["to", "at", "in", "不要"], answer: 0, exp: "【正解：to】listen to 〜 で「〜の音に意識して耳を傾ける」という意味の自動詞です。at, in, 前置詞不要は誤りです。（※hearは他動詞で無意識に聞こえる場合です）" },
+                { q: "He replied (　) my letter immediately.", options: ["to", "at", "on", "不要"], answer: 0, exp: "【正解：to】replyは自動詞なので、対象を示すには to が必要です（reply to 〜）。他動詞の answer には前置詞が不要な点と区別しましょう。at, on は誤りです。" },
+                { q: "He strongly objected (　) his boss.", options: ["to", "against", "over", "不要"], answer: 0, exp: "【正解：to】object to 〜 で「〜に反対する」。toは前置詞なので、後ろに名詞や動名詞が続きます。against や over, 前置詞不要は誤りです。" },
+                { q: "This coat belongs (　) me.", options: ["to", "for", "with", "不要"], answer: 0, exp: "【正解：to】belong to 〜 で「〜の所有物である、〜に属する」という意味です。for, with, 前置詞不要は誤りです。" },
+                { q: "He (　) an apple right now.", options: ["is wanting", "wants", "want", "wanted"], answer: 1, exp: "【正解：wants】want（欲しい）などの心理状態を表す動詞は、今この瞬間（right now）でも進行形（is wanting）にしません。主語がHeなのでwantsとなります。" },
+                { q: "I (　) a good idea.", options: ["am having", "have", "has", "had"], answer: 1, exp: "【正解：have】haveが「所有する、持っている」という状態を表す場合は進行形（am having）にしません。主語がIなのでhaveとなります。" }
+            ],
+            day2: [
+                { q: "I am looking forward (　) you again.", options: ["to see", "to seeing", "seeing", "see"], answer: 1, exp: "【正解：to seeing】look forward to の to は不定詞ではなく『前置詞』です。前置詞の後ろは名詞か動名詞(-ing)になるため to seeing が正解です。to see(不定詞), seeing(to抜け), see(原形)は全て誤りです。" },
+                { q: "My parents are used (　) up early.", options: ["to get", "to getting", "getting", "get"], answer: 1, exp: "【正解：to getting】be used to -ing で「〜することに慣れている」という意味です。このtoも前置詞です。to get(不定詞), getting(to抜け), get(原形)は誤りです。※used to do(かつて〜したものだ)とは異なります。" },
+                { q: "Don't forget (　) the plants while I'm away.", options: ["to water", "watering", "water", "to watering"], answer: 0, exp: "【正解：to water】forget to do で「(これから)〜するのを忘れる」。留守中に水をやるのを忘れないで、という未来志向の文脈なので不定詞が正解です。wateringは「過去にしたことを忘れる」となり文脈に合いません。" },
+                { q: "I'll never forget (　) you in Hawaii.", options: ["to meet", "meeting", "meet", "to meeting"], answer: 1, exp: "【正解：meeting】forget -ing で「(過去に)〜したことを忘れる」。ハワイで会ったという過去の記憶なので動名詞が正解です。to meet(これから会うのを忘れる)では意味が通りません。" },
+                { q: "Please remember (　) the door when you leave.", options: ["to lock", "locking", "lock", "to locking"], answer: 0, exp: "【正解：to lock】remember to do で「忘れずに(これから)〜する」。出かける時に鍵をかけるのを忘れないで、という未来志向なので不定詞です。locking(過去に鍵をかけたことを覚えている)は不自然です。" },
+                { q: "I remember (　) her somewhere before.", options: ["to see", "seeing", "see", "to seeing"], answer: 1, exp: "【正解：seeing】remember -ing で「(過去に)〜したことを覚えている」。以前(before)会ったという過去の記憶なので動名詞が正解です。to see(忘れずに会う)は文脈に合いません。" },
+                { q: "He stopped (　) to ask for directions.", options: ["to smoke", "smoking", "smoke", "to smoking"], answer: 0, exp: "【正解：to smoke】stop to do は「〜するために立ち止まる（立ち止まって〜する）」。道を尋ねるため、タバコを吸うために立ち止まったという意味です。smoking(吸うのをやめた)では文脈がおかしくなります。" },
+                { q: "You should stop (　) because it's bad for your health.", options: ["to smoke", "smoking", "smoke", "to smoking"], answer: 1, exp: "【正解：smoking】stop -ing は「〜する行為そのものをやめる」。健康に悪いからタバコを吸うのをやめるべき、という意味なので動名詞です。to smoke(吸うために立ち止まる)は文脈上逆の意味になります。" },
+                { q: "Would you mind (　) the window?", options: ["to open", "opening", "open", "to opening"], answer: 1, exp: "【正解：opening】mindは動名詞(-ing)のみを目的語にとる動詞(メガフェプス等の仲間)です。to open(不定詞)などは不可です。「窓を開けていただけませんか」という意味になります。" },
+                { q: "I really enjoyed (　) tennis with him.", options: ["to play", "playing", "play", "to playing"], answer: 1, exp: "【正解：playing】enjoyは動名詞(-ing)のみを目的語にとる動詞です。to play(不定詞)や原形playは不可です。「彼とテニスをして楽しんだ」という意味になります。" },
+                { q: "He gave up (　) smoking.", options: ["to stop", "stopping", "stop", "to stopping"], answer: 1, exp: "【正解：stopping】give up(諦める、やめる)は動名詞(-ing)を目的語にとる熟語です。to stopや原形は不可です。" },
+                { q: "She finished (　) the book yesterday.", options: ["to read", "reading", "read", "to reading"], answer: 1, exp: "【正解：reading】finish(終える)は動名詞(-ing)のみを目的語にとる動詞です。to read(不定詞)は不可です。" },
+                { q: "I missed (　) the last train.", options: ["to catch", "catching", "catch", "to catching"], answer: 1, exp: "【正解：catching】miss(〜し損なう、逃す)は動名詞(-ing)のみを目的語にとる動詞です。to catch(不定詞)は不可です。" },
+                { q: "They postponed (　) the meeting.", options: ["to hold", "holding", "hold", "to holding"], answer: 1, exp: "【正解：holding】postpone（延期する）は動名詞(-ing)を目的語にとる動詞です。put offも同様に-ingをとります。to hold(不定詞)は不可です。" },
+                { q: "He avoided (　) my eyes.", options: ["to meet", "meeting", "meet", "to meeting"], answer: 1, exp: "【正解：meeting】avoid（避ける）は動名詞(-ing)のみを目的語にとる動詞です。to meet(不定詞)は不可です。「私の目を合わせるのを避けた」という意味になります。" },
+                { q: "I practiced (　) the piano every day.", options: ["to play", "playing", "play", "to playing"], answer: 1, exp: "【正解：playing】practice（練習する）は動名詞(-ing)のみを目的語にとる動詞です。to play(不定詞)は不可です。" },
+                { q: "I decided (　) abroad next year.", options: ["to go", "going", "go", "to going"], answer: 0, exp: "【正解：to go】decide(決心する)は未来志向の動詞であり、不定詞(to do)のみを目的語にとります。going(動名詞)は不可です。" },
+                { q: "I expect (　) you again.", options: ["to see", "seeing", "see", "to seeing"], answer: 0, exp: "【正解：to see】expect(予期する、期待する)は未来志向のため、不定詞(to do)のみを目的語にとります。seeing(動名詞)は不可です。" },
+                { q: "We hope (　) him soon.", options: ["to see", "seeing", "see", "to seeing"], answer: 0, exp: "【正解：to see】hope(望む)は未来志向のため、不定詞(to do)のみを目的語にとります。seeing(動名詞)は不可です。" },
+                { q: "He promised (　) early.", options: ["to come", "coming", "come", "to coming"], answer: 0, exp: "【正解：to come】promise(約束する)は未来志向のため、不定詞(to do)のみを目的語にとります。coming(動名詞)は不可です。" },
+                { q: "She refused (　) my offer.", options: ["to accept", "accepting", "accept", "to accepting"], answer: 0, exp: "【正解：to accept】refuse(拒む)は不定詞(to do)のみを目的語にとります。accepting(動名詞)は不可です。" },
+                { q: "He pretended (　) ill.", options: ["to be", "being", "be", "to being"], answer: 0, exp: "【正解：to be】pretend(〜するふりをする)は不定詞(to do)のみを目的語にとります。being(動名詞)は不可です。" },
+                { q: "I managed (　) the station in time.", options: ["to reach", "reaching", "reach", "to reaching"], answer: 0, exp: "【正解：to reach】manage to doで「なんとか〜する、どうにか〜する」という熟語になります。reaching(動名詞)は不可です。" },
+                { q: "I can't afford (　) a new car.", options: ["to buy", "buying", "buy", "to buying"], answer: 0, exp: "【正解：to buy】afford to doで「〜する（経済的・時間的）余裕がある」という熟語になります。buying(動名詞)は不可です。" },
+                { q: "I object to (　) treated like a child.", options: ["be", "being", "to be", "been"], answer: 1, exp: "【正解：being】object to の to は前置詞なので動名詞(-ing)が続きます。さらに「扱われる」という受動態の意味になるため、being + 過去分詞の being treated が正解です。be, to be(不定詞), been は誤りです。" },
+                { q: "What do you say to (　) for a walk?", options: ["go", "going", "gone", "to go"], answer: 1, exp: "【正解：going】What do you say to -ing? で「〜するのはどうですか？」という勧誘表現です。このtoは前置詞なので動名詞が続きます。go(原形)やto goなどは誤りです。" },
+                { q: "When it comes to (　) tennis, he is the best.", options: ["play", "playing", "played", "to play"], answer: 1, exp: "【正解：playing】when it comes to -ing で「〜することになると」。このtoも前置詞なので動名詞が続きます。play(原形)やto playなどは誤りです。" },
+                { q: "He studies hard with a view to (　) the exam.", options: ["pass", "passing", "passed", "to pass"], answer: 1, exp: "【正解：passing】with a view to -ing で「〜する目的で」。このtoも前置詞なので動名詞が続きます。pass(原形)やto passなどは誤りです。" },
+                { q: "He is accustomed (　) up early.", options: ["to get", "to getting", "getting", "get"], answer: 1, exp: "【正解：to getting】be accustomed to -ing で「〜することに慣れている」(= be used to -ing)。このtoは前置詞です。to get(不定詞)や getting 単独では誤りです。" },
+                { q: "I tried (　) the door, but it wouldn't open.", options: ["to open", "opening", "open", "to opening"], answer: 0, exp: "【正解：to open】try to do で「〜しようと努力する（が結局できなかった）」。ドアを開けようとしたが開かなかった、という文脈に合致します。opening(実際に開けてみた)では but 以降と矛盾します。" },
+                { q: "I tried (　) the door, and it opened easily.", options: ["to open", "opening", "open", "to opening"], answer: 1, exp: "【正解：opening】try -ing で「試しに〜してみる」。実際にやってみた結果、簡単に開いたという文脈に合致します。to open(開けようと努力した)より自然です。" },
+                { q: "I regret (　) him the truth.", options: ["to tell", "telling", "tell", "to telling"], answer: 1, exp: "【正解：telling】regret -ing で「（過去に）〜したことを後悔する」。真実を伝えたという過去の行為を後悔しています。to tell は「これから残念ながら〜する」となり意味が異なります。" },
+                { q: "I regret (　) you that you failed.", options: ["to tell", "telling", "tell", "to telling"], answer: 0, exp: "【正解：to tell】regret to do で「残念ながら〜しなければならない」。不合格だと「これから伝える」ことへの遺憾の意を表します。telling(伝えたことを後悔する)とは異なります。" },
+                { q: "She denied (　) the money.", options: ["to steal", "stealing", "steal", "to stealing"], answer: 1, exp: "【正解：stealing】deny（否定する）は動名詞(-ing)のみを目的語にとる動詞です。過去にしたことを否定するニュアンスがあります。to steal(不定詞)は不可です。" },
+                { q: "He admitted (　) a mistake.", options: ["to make", "making", "make", "to making"], answer: 1, exp: "【正解：making】admit（認める）は動名詞(-ing)のみを目的語にとる動詞です。過去の過ちを認めるニュアンスです。to make(不定詞)は不可です。" },
+                { q: "I failed (　) the deadline.", options: ["to meet", "meeting", "meet", "to meeting"], answer: 0, exp: "【正解：to meet】fail to do で「〜し損なう、〜できない」という熟語になります。meeting(動名詞)は不可です。deadline(締め切り)に間に合わなかったという意味です。" },
+                { q: "We plan (　) a party next week.", options: ["to have", "having", "have", "to having"], answer: 0, exp: "【正解：to have】plan(計画する)は未来志向のため、不定詞(to do)のみを目的語にとります。having(動名詞)は不可です。" },
+                { q: "He wants (　) a doctor.", options: ["to be", "being", "be", "to being"], answer: 0, exp: "【正解：to be】want(〜したい)は未来志向のため、不定詞(to do)のみを目的語にとります。being(動名詞)は不可です。" },
+                { q: "Do you consider (　) jobs?", options: ["to change", "changing", "change", "to changing"], answer: 1, exp: "【正解：changing】consider（よく考える）は動名詞(-ing)のみを目的語にとる動詞です。頭の中で思い描いている状態を示すため-ingを使います。to change(不定詞)は不可です。" },
+                { q: "I wish (　) the manager.", options: ["to see", "seeing", "see", "to seeing"], answer: 0, exp: "【正解：to see】wish(〜したいと思う)は希望を表す未来志向のため、不定詞(to do)のみを目的語にとります。seeing(動名詞)は不可です。" }
+            ],
+            day3: [
+                { q: "The meeting was (　) until next week.", options: ["put off", "called off", "taken off", "given off"], answer: 0, exp: "【正解：put off】put offで「〜を延期する」という意味になります。called offは「中止する」、taken offは「離陸する・脱ぐ」、given offは「（光・匂いなどを）発する」という意味で不適です。" },
+                { q: "They had to (　) the game due to rain.", options: ["call off", "put off", "break off", "keep off"], answer: 0, exp: "【正解：call off】call offで「〜を中止する」という意味になります。put offは「延期する」、break offは「（関係などを）断つ」、keep offは「立ち入らない」という意味です。" },
+                { q: "I can't (　) what he is trying to say.", options: ["figure out", "bring out", "take out", "run out"], answer: 0, exp: "【正解：figure out】figure outで「〜を理解する、解決する」という意味になります。bring outは「引き出す」、take outは「取り出す」、run outは「使い果たす」という意味です。" },
+                { q: "It was dark, but I could (　) a small house in the distance.", options: ["make out", "come out", "go out", "look out"], answer: 0, exp: "【正解：make out】make outで「〜を理解する、見分ける、判別する」という意味になります。come out(現れる)、go out(外出する)、look out(気をつける)は不適です。" },
+                { q: "The soldiers (　) the general's orders.", options: ["carried out", "carried on", "carried away", "carried over"], answer: 0, exp: "【正解：carried out】carry outで「〜を実行する、遂行する」という意味になります。carry on(続ける)、carry away(無我夢中にさせる)、carry over(持ち越す)は不適です。" },
+                { q: "The teacher (　) some mistakes in my essay.", options: ["pointed out", "pointed at", "pointed to", "pointed down"], answer: 0, exp: "【正解：pointed out】point outで「〜を指摘する」という意味になります。point at/toは「〜を指差す」という物理的な動作を主に表します。" },
+                { q: "The rumor (　) to be true.", options: ["turned out", "turned up", "turned down", "turned off"], answer: 0, exp: "【正解：turned out】turn out to be 〜 で「〜であると判明する」という意味になります。turn up(現れる/音量を上げる)、turn down(拒絶する/音量を下げる)、turn off(消す)は不適です。" },
+                { q: "The long walk completely (　) me out.", options: ["wore", "bore", "tore", "swore"], answer: 0, exp: "【正解：wore】wear outで「〜を疲れ果てさせる、すり減らす」という意味になります(wear-wore-worn)。bear(耐える)、tear(裂く)、swear(誓う)では意味が通じません。" },
+                { q: "The police did not (　) the possibility of an accident.", options: ["rule out", "run out", "figure out", "put out"], answer: 0, exp: "【正解：rule out】rule outで「〜を除外する、否定する」という意味になります。run out(使い果たす)、figure out(理解する)、put out(火を消す)は不適です。" },
+                { q: "Don't (　) any details when you write the report.", options: ["leave out", "let out", "keep out", "get out"], answer: 0, exp: "【正解：leave out】leave outで「〜を省く、除外する」という意味になります。let out(外に出す)、keep out(中に入れない)、get out(逃げる、外に出る)は不適です。" },
+                { q: "Every student should (　) up to their teachers.", options: ["look", "see", "watch", "catch"], answer: 0, exp: "【正解：look】look up to 〜 で「〜を尊敬する」(= respect)という意味の重要なイディオムです。see, watch, catchではこの熟語は形成できません。" },
+                { q: "You shouldn't (　) down on people who are less fortunate.", options: ["look", "see", "put", "bring"], answer: 0, exp: "【正解：look】look down on 〜 で「〜を見下す、軽蔑する」(= despise)という意味のイディオムです。look up toの対義語として覚えましょう。" },
+                { q: "He ran fast to (　) up with his friends.", options: ["catch", "match", "take", "put"], answer: 0, exp: "【正解：catch】catch up with 〜 で「〜に追いつく」という意味になります。物理的な移動や、遅れを取り戻す際に使います。" },
+                { q: "It's hard to (　) up with the latest fashion trends.", options: ["keep", "hold", "make", "catch"], answer: 0, exp: "【正解：keep】keep up with 〜 で「〜に遅れないでついていく」という意味になります。流行や変化についていく場合によく使われます。" },
+                { q: "I can no longer (　) up with this terrible noise.", options: ["put", "take", "hold", "get"], answer: 0, exp: "【正解：put】put up with 〜 で「〜を我慢する」(= endure, stand)という意味の超頻出イディオムです。take, hold, getではこの意味になりません。" },
+                { q: "I will work hard to (　) up for the lost time.", options: ["make", "take", "put", "get"], answer: 0, exp: "【正解：make】make up for 〜 で「〜の埋め合わせをする」(= compensate for)という意味になります。失った時間や損害を補う場合に使います。" },
+                { q: "She (　) up with a brilliant idea for the project.", options: ["came", "went", "took", "made"], answer: 0, exp: "【正解：came】come up with 〜 で「（考えなど）を思いつく、提案する」という意味になります。went, took, made ではこの熟語は形成できません。" },
+                { q: "We have (　) out of sugar. Could you buy some?", options: ["run", "come", "gone", "put"], answer: 0, exp: "【正解：run】run out of 〜 で「〜を使い果たす、切らす」という意味になります。come, gone, put では意味が通じません。" },
+                { q: "The school decided to (　) away with the old uniforms.", options: ["do", "make", "take", "put"], answer: 0, exp: "【正解：do】do away with 〜 で「〜を廃止する」(= abolish)という意味になります。規則や古い制度などをなくす場合に使われます。" },
+                { q: "I (　) along well with my new neighbors.", options: ["get", "put", "take", "make"], answer: 0, exp: "【正解：get】get along with 〜 で「〜と仲良くやっていく」という意味になります。人間関係が良好であることを示します。" },
+                { q: "I am looking forward to (　) you soon.", options: ["seeing", "see", "saw", "seen"], answer: 0, exp: "【正解：seeing】look forward to -ing で「〜するのを楽しみにする」。toは前置詞なので動名詞が続きます。不定詞のto seeと間違えないよう注意が必要です。" },
+                { q: "She was (　) up by her grandparents in the country.", options: ["brought", "taken", "made", "put"], answer: 0, exp: "【正解：brought】bring up で「〜を育てる」という意味になります。受動態なので was brought up となります。taken, made, put は不適です。" },
+                { q: "The boy (　) after his father in many ways.", options: ["takes", "makes", "looks", "gets"], answer: 0, exp: "【正解：takes】take after で「（血のつながった年上の肉親）に似ている」(= resemble)という意味になります。looks after(世話をする)とは意味が違います。" },
+                { q: "WHO (　) for World Health Organization.", options: ["stands", "sits", "means", "shows"], answer: 0, exp: "【正解：stands】stand for 〜 で「〜を表す、〜の略である」という意味になります。アルファベットの略語の説明などで頻出します。" },
+                { q: "This difficult situation (　) for immediate action.", options: ["calls", "asks", "demands", "looks"], answer: 0, exp: "【正解：calls】call for 〜 で「〜を要求する、必要とする」(= require)という意味になります。状況などが主語になることが多いです。" },
+                { q: "I am (　) for my lost keys. Have you seen them?", options: ["looking", "searching", "watching", "seeing"], answer: 0, exp: "【正解：looking】look for 〜 で「〜を探す」という意味になります。search for でも同じ意味ですが、選択肢にforがすでにあるため searching for が成立します。ただ一般的には look for が正解となります。※この問題は look for を想定。" },
+                { q: "The police are (　) into the cause of the fire.", options: ["looking", "making", "taking", "doing"], answer: 0, exp: "【正解：looking】look into 〜 で「〜を調査する、調べる」(= investigate)という意味になります。原因や事件を深く探る場合に使います。" },
+                { q: "Please (　) over this document before the meeting.", options: ["look", "make", "take", "pass"], answer: 0, exp: "【正解：look】look over 〜 で「〜をざっと見る、目を通す」という意味になります。書類などの確認によく使われます。" },
+                { q: "He (　) down my offer of help.", options: ["turned", "put", "took", "got"], answer: 0, exp: "【正解：turned】turn down 〜 で「（申し出など）を断る、拒絶する」(= reject)という意味になります。put down(書き留める/けなす)とは異なります。" },
+                { q: "She didn't (　) up at the party yesterday.", options: ["turn", "make", "show", "stand"], answer: 0, exp: "【正解：turn】turn up で「現れる、姿を現す」(= show up)という意味になります。make up(化粧する/仲直りする)、stand up(立ち上がる)は不適です。" },
+                { q: "They (　) up a new company last year.", options: ["set", "put", "made", "took"], answer: 0, exp: "【正解：set】set up で「〜を設立する、創設する」(= establish)という意味になります。put up(掲げる/建てる)とは異なります。" },
+                { q: "The committee is (　) up of five members.", options: ["made", "put", "set", "taken"], answer: 0, exp: "【正解：made】be made up of 〜 で「〜から構成されている」(= consist of)という意味になります。put, set, taken ではこの意味は作れません。" },
+                { q: "This large table (　) up too much space in my room.", options: ["takes", "makes", "puts", "sets"], answer: 0, exp: "【正解：takes】take up で「（場所・時間）を占める、とる」という意味になります。大きな家具が場所をとっている状況を表します。" },
+                { q: "I'll (　) you up at the station at 5 p.m.", options: ["pick", "take", "get", "bring"], answer: 0, exp: "【正解：pick】pick up で「（車で）〜を迎えに行く、拾う」という意味になります。take up(占める)や get up(起きる)は不適です。" },
+                { q: "The rebels finally (　) in to the government forces.", options: ["gave", "took", "made", "put"], answer: 0, exp: "【正解：gave】give in (to 〜) で「（〜に）降伏する、屈服する」(= yield)という意味になります。take, make, put では意味が通じません。" },
+                { q: "You should never (　) up your dreams.", options: ["give", "take", "put", "make"], answer: 0, exp: "【正解：give】give up で「〜を諦める、放棄する」という意味になります。take up(趣味などを始める)とは逆のニュアンスになります。" },
+                { q: "A fire (　) out in the building last night.", options: ["broke", "took", "made", "put"], answer: 0, exp: "【正解：broke】break out で「（火事・戦争・病気などが）突然発生する、勃発する」という意味になります。took out(取り出す)などは不適です。" },
+                { q: "My car (　) down on the highway.", options: ["broke", "fell", "went", "came"], answer: 0, exp: "【正解：broke】break down で「（機械・乗り物などが）故障する」という意味になります。fall down(倒れる)などは不適です。" },
+                { q: "Her grandfather (　) away peacefully in his sleep.", options: ["passed", "went", "moved", "carried"], answer: 0, exp: "【正解：passed】pass away で「亡くなる」という意味になります。die の婉曲（丁寧な）表現として非常によく使われます。" },
+                { q: "His height makes him (　) out in the crowd.", options: ["stand", "look", "stick", "jump"], answer: 0, exp: "【正解：stand】stand out で「目立つ、際立つ」という意味になります。look out(気をつける)などは不適です。" }
+            ],
+            day4: [
+                { q: "A (　) is an instrument for measuring and indicating temperature.", options: ["thermometer", "scale", "ruler", "compass"], answer: 0, exp: "【正解：thermometer】thermometerは「温度計」です。scaleは「はかり・体重計」、rulerは「定規」、compassは「方位磁針・コンパス」であり、温度を測る器具ではないため不適です。" },
+                { q: "A (　) is a large amount of water flowing over the banks of a river.", options: ["flood", "rain", "storm", "river"], answer: 0, exp: "【正解：flood】floodは「洪水」です。川の土手(banks)を越えて流れる大量の水という定義に合致。rain(雨)、storm(嵐)、river(川)では意味がずれます。" },
+                { q: "A (　) is a large container in which food is kept cold.", options: ["refrigerator", "oven", "sink", "cabinet"], answer: 0, exp: "【正解：refrigerator】refrigeratorは「冷蔵庫」です。食べ物を冷たく保つ容器という定義に合致。oven(オーブン)、sink(流し台)、cabinet(戸棚)は冷やす機能がありません。" },
+                { q: "A (　) is a very small piece of matter that forms the basis of all living things.", options: ["cell", "atom", "brain", "skin"], answer: 0, exp: "【正解：cell】cellは「細胞」です。すべての生物の基礎をなす小さな物質という定義に合致。atom(原子)は生物に限りません。brain(脳)、skin(皮膚)は器官です。" },
+                { q: "A (　) is the remains of animals or plants preserved in rock.", options: ["fossil", "shell", "bone", "sand"], answer: 0, exp: "【正解：fossil】fossilは「化石」です。岩の中に保存された動植物の遺骸という定義に合致。shell(貝殻)、bone(骨)、sand(砂)とは異なります。" },
+                { q: "(　) is the art and science of designing and constructing buildings.", options: ["Architecture", "Economics", "Biology", "Physics"], answer: 0, exp: "【正解：Architecture】Architectureは「建築学・建築」です。建物を設計・建設する技術と科学。Economics(経済学)、Biology(生物学)、Physics(物理学)は不適です。" },
+                { q: "(　) is the study of the production, consumption and use of wealth.", options: ["Economics", "Geography", "History", "Ethics"], answer: 0, exp: "【正解：Economics】Economicsは「経済学」です。富の生産、消費、使用に関する学問。Geography(地理学)、History(歴史学)、Ethics(倫理学)は不適です。" },
+                { q: "(　) is the study of oceans, rivers, mountains and climates.", options: ["Geography", "Geometry", "Geology", "Genetics"], answer: 0, exp: "【正解：Geography】Geographyは「地理学」です。海、川、山、気候などの学問。Geometry(幾何学)、Geology(地質学)、Genetics(遺伝学)とスペルが似ているので注意。" },
+                { q: "(　) is the study of moral values and determining right or wrong.", options: ["Ethics", "Physics", "Chemistry", "Biology"], answer: 0, exp: "【正解：Ethics】Ethicsは「倫理学」です。道徳的価値観や善悪を決定する学問。Physics(物理学)、Chemistry(化学)、Biology(生物学)は自然科学です。" },
+                { q: "(　) is the scientific study of how inherited characteristics are passed on.", options: ["Genetics", "Ethics", "Economics", "Architecture"], answer: 0, exp: "【正解：Genetics】Geneticsは「遺伝学」です。inherited characteristics(遺伝的特徴)がどう受け継がれるかの学問。Ethics(倫理学)などは不適です。" },
+                { q: "My daughter is (　) to get a driver's license.", options: ["old enough", "enough old", "older enough", "enough older"], answer: 0, exp: "【正解：old enough】「〜するのに十分なほど…」は〈形容詞/副詞 ＋ enough to do〉の語順になります。enough oldという語順や比較級を使うのは誤りです。" },
+                { q: "This book is easy (　) for children to read.", options: ["enough", "too", "very", "so"], answer: 0, exp: "【正解：enough】easy enough for A to do で「Aが〜するのに十分易しい」という意味になります。too...to〜構文(〜すぎて…できない)と混同しないよう注意。" },
+                { q: "You had better (　) tell this secret to anyone.", options: ["not", "not to", "to not", "don't"], answer: 0, exp: "【正解：not】had better do（〜した方がよい）の否定形は had better not do になります。toを入れたり、don'tを使うのは文法的に誤りです。" },
+                { q: "I gave him (　) on how to improve his English.", options: ["some advice", "some advices", "an advice", "many advices"], answer: 0, exp: "【正解：some advice】advice(助言)は不可算名詞（数えられない名詞）です。そのため複数形のsをつけたり、不定冠詞のanをつけることはできません。" },
+                { q: "The broken windows need (　).", options: ["to be repaired", "to repair", "to repairing", "repair"], answer: 0, exp: "【正解：to be repaired】窓は「修理される」ものなので、不定詞の受動態 to be repaired にするか、動名詞 repairing（〜される必要がある）を用います。to repair では「窓が自ら修理する」事になります。" },
+                { q: "The grass needs (　).", options: ["cutting", "to cut", "cut", "to cutting"], answer: 0, exp: "【正解：cutting】need -ing で「〜される必要がある」という受動の意味を表す特殊な動名詞の用法です。need to be cut と同じ意味。to cut では意味がおかしくなります。" },
+                { q: "I had my hair (　) at the salon yesterday.", options: ["cut", "to cut", "cutting", "cuts"], answer: 0, exp: "【正解：cut】have O 過去分詞 で「Oを〜してもらう」という使役・被害の用法です。髪の毛は「切られる」ので過去分詞のcut（cut-cut-cut）が正解です。" },
+                { q: "I got my brother (　) my homework.", options: ["to help", "help", "helping", "helped"], answer: 0, exp: "【正解：to help】get O to do で「Oに〜してもらう、させる」という意味になります。have O 原形（have my brother help）との違いに要注意です。" },
+                { q: "He was seen (　) into the building.", options: ["to enter", "enter", "entered", "to entering"], answer: 0, exp: "【正解：to enter】知覚動詞(see, hear等)の受動態では、能動態の時の原形不定詞が『to不定詞』に変わります。see O do → be seen to do。enterのままでは誤りです。" },
+                { q: "I felt my house (　).", options: ["shake", "to shake", "shaken", "to shaking"], answer: 0, exp: "【正解：shake】feel O do（原形）で「Oが〜するのを感じる」という知覚動詞の能動態の構文です。ここでは家が「揺れる」能動的動作なので原形のshakeが正解です。" },
+                { q: "Please keep the door (　).", options: ["closed", "close", "to close", "closing"], answer: 0, exp: "【正解：closed】keep O C で「OをCにしておく」。ドアは「閉められている」という受動的な状態なので過去分詞のclosedを用います。closingだとドアが自ら閉まり続けているホラーになります。" },
+                { q: "I left the water (　) in the bathtub.", options: ["running", "to run", "run", "ran"], answer: 0, exp: "【正解：running】leave O -ing で「Oを〜したままにしておく」。水が「流れ出ている」能動的な状態なので現在分詞のrunningを用います。runやto runは不可。" },
+                { q: "I'm sorry to have kept you (　) so long.", options: ["waiting", "wait", "to wait", "waited"], answer: 0, exp: "【正解：waiting】keep O -ing で「Oを〜させ続ける」。人が「待っている」能動的な状態なので現在分詞のwaitingになります。waited(待たされる)は文脈上不自然です。" },
+                { q: "Make yourself (　) in English.", options: ["understood", "to understand", "understand", "understanding"], answer: 0, exp: "【正解：understood】make oneself understood in 〜 で「〜（言語）で自分の言うことを相手に理解させる」という定型表現。自分自身が「理解される」状況を作るので過去分詞です。" },
+                { q: "He was completely (　) by the news.", options: ["surprised", "surprising", "to surprise", "surprise"], answer: 0, exp: "【正解：surprised】surpriseは「〜を驚かせる」。人がニュースによって「驚かされる（＝驚いている）」状態なので過去分詞surprisedになります。surprisingだと「彼が驚くべき存在」になります。" },
+                { q: "The movie was very (　).", options: ["exciting", "excited", "to excite", "excite"], answer: 0, exp: "【正解：exciting】exciteは「〜を興奮させる」。映画が観客を「興奮させる（＝面白い）」能動的な原因なので現在分詞excitingになります。excitedだと映画が自ら興奮していることになります。" },
+                { q: "She looked (　) at his rude behavior.", options: ["disappointed", "disappointing", "to disappoint", "disappoint"], answer: 0, exp: "【正解：disappointed】disappointは「〜を失望させる」。彼女が失礼な態度によって「失望させられている（＝がっかりしている）」ので過去分詞です。" },
+                { q: "The baseball game was really (　).", options: ["boring", "bored", "to bore", "bore"], answer: 0, exp: "【正解：boring】boreは「〜を退屈させる」。試合が人を「退屈させる（＝つまらない）」原因なので現在分詞boringになります。boredだと試合自身が退屈していることになります。" },
+                { q: "I have (　) baggage to carry.", options: ["much", "many", "a few", "few"], answer: 0, exp: "【正解：much】baggage（手荷物全体）は不可算名詞（数えられない名詞）です。そのため、数の多さは many や a few ではなく、量の多さを表す much や a lot of で修飾します。" },
+                { q: "We had a lot of (　) playing cards.", options: ["fun", "funs", "a fun", "funny"], answer: 0, exp: "【正解：fun】fun（楽しみ）は不可算名詞なので、複数形のsや不定冠詞のa/anはつきません。funnyは形容詞(滑稽な)なので名詞の位置には入りません。" },
+                { q: "He bought a new piece of (　) for his apartment.", options: ["furniture", "furnitures", "a furniture", "the furnitures"], answer: 0, exp: "【正解：furniture】furniture（家具全体）は不可算名詞です。「1つの〜」と言う場合は a piece of を用います。furnituresのようにsをつけるのは誤りです。" },
+                { q: "I have some good (　) for you today.", options: ["news", "a news", "new", "a new"], answer: 0, exp: "【正解：news】news（知らせ）は不可算名詞です。sで終わっていますが複数形ではありません。a news とは言えず、a piece of news と数えます。" },
+                { q: "There isn't much (　) in this car for five people.", options: ["room", "rooms", "a room", "the room"], answer: 0, exp: "【正解：room】roomが「部屋」ではなく「余地、空間、スペース」という意味で使われる場合は不可算名詞になります。そのため much room となり、sやaはつきません。" },
+                { q: "The bad weather caused a lot of (　) to the crops.", options: ["damage", "damages", "a damage", "the damages"], answer: 0, exp: "【正解：damage】damage（損害）は不可算名詞なので、複数形のsや冠詞のaはつきません。※damagesと複数形になると「損害賠償金」という別の意味になってしまいます。" },
+                { q: "What is the main cause of the heavy (　) in this city?", options: ["traffic", "traffics", "a traffic", "the traffics"], answer: 0, exp: "【正解：traffic】traffic（交通量）は不可算名詞です。heavy trafficで「交通渋滞、交通量が多いこと」を表します。trafficsのように複数形にはしません。" },
+                { q: "The man was (　) the money from the bank.", options: ["robbed of", "robbed from", "stolen of", "stolen from"], answer: 0, exp: "【正解：robbed of】rob 人/場所 of 物 で「〜から…を奪う」。その受動態なので be robbed of になります。stealは「物を主語(目的語)」にとるため、The man was stolen とは言えません。" },
+                { q: "Someone (　) my watch on the train.", options: ["stole", "robbed", "took", "deprived"], answer: 0, exp: "【正解：stole】「物（時計）」を直接目的語にとり「盗む」と言う場合は steal (stole) を用います。robやdepriveは「人・場所」を直後の目的語にとるため誤りです。" },
+                { q: "The doctor (　) me of smoking.", options: ["cured", "recovered", "healed", "treated"], answer: 0, exp: "【正解：cured】cure 人 of 病気/悪習 で「人の〜を治す」という意味になります。recover(回復する)、heal(傷などを治す)、treat(治療する)ではこの of を伴う構文を作れません。" },
+                { q: "The snow prevented trains (　) running.", options: ["from", "of", "to", "for"], answer: 0, exp: "【正解：from】prevent O from -ing で「Oが〜するのを妨げる」という意味になります。keep O from -ing, stop O from -ing でも同様の構文になります。of や to は不可。" },
+                { q: "He provided his family (　) food and clothes.", options: ["with", "for", "to", "of"], answer: 0, exp: "【正解：with】provide A(人) with B(物) で「AにBを供給する」という意味になります。もし物を先に持ってくる場合は provide B(物) for/to A(人) となります。" }
+            ]
+        };
+
+        const App = () => {
+            const [screen, setScreen] = useState('home');
+            const [selectedDay, setSelectedDay] = useState('');
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [showExp, setShowExp] = useState(false);
+            const [selectedOption, setSelectedOption] = useState(null);
+
+            // 音声化用：言語と速度を指定し、自然な音声を優先して選ぶ関数
+            const speakTextAsync = (text, lang = 'en-US', rate = 0.9) => {
+                return new Promise((resolve) => {
+                    if (!text || !text.trim()) {
+                        resolve();
+                        return;
+                    }
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = lang;
+                    utterance.rate = rate; // 英語:0.9、日本語:1.3倍に変更
+
+                    // ブラウザの音声リストから高品質なものを探す
+                    const availableVoices = window.speechSynthesis.getVoices();
+                    let selectedVoice = null;
+
+                    if (lang === 'ja-JP') {
+                        // 自然な日本語音声の優先順位
+                        const preferredJaVoices = [
+                            'Google 日本語', 'Kyoko', 'Otoya', 
+                            'Microsoft Nanami Online', 'Microsoft Ayumi', 'Microsoft Haruka'
+                        ];
+                        for (const voiceName of preferredJaVoices) {
+                            selectedVoice = availableVoices.find(v => v.name.includes(voiceName) && v.lang === 'ja-JP');
+                            if (selectedVoice) break;
+                        }
+                        if (!selectedVoice) selectedVoice = availableVoices.find(v => v.lang === 'ja-JP');
+                    } else if (lang === 'en-US') {
+                        // 英語の自然な音声
+                        const preferredEnVoices = ['Google US English', 'Samantha', 'Alex', 'Microsoft Aria Online', 'Microsoft Zira'];
+                        for (const voiceName of preferredEnVoices) {
+                            selectedVoice = availableVoices.find(v => v.name.includes(voiceName) && v.lang.startsWith('en'));
+                            if (selectedVoice) break;
+                        }
+                        if (!selectedVoice) selectedVoice = availableVoices.find(v => v.lang.startsWith('en'));
+                    }
+
+                    if (selectedVoice) {
+                        utterance.voice = selectedVoice;
+                    }
+
+                    utterance.onend = resolve;
+                    utterance.onerror = resolve;
+                    window.speechSynthesis.speak(utterance);
+                });
+            };
+
+            const playBeepAsync = () => {
+                return new Promise(async (resolve) => {
+                    await Tone.start();
+                    const synth = new Tone.Synth().toDestination();
+                    synth.triggerAttackRelease("C6", "8n");
+                    setTimeout(resolve, 400); 
+                });
+            };
+
+            const playAudio = async (q, isAnswered) => {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel(); // 連続クリック防止
+
+                if (!isAnswered) {
+                    // 回答前：空欄で区切り、間に効果音
+                    const parts = q.q.split(/\(　\)/);
+                    for (let i = 0; i < parts.length; i++) {
+                        await speakTextAsync(parts[i], 'en-US', 0.9);
+                        if (i < parts.length - 1) {
+                            await playBeepAsync();
+                        }
+                    }
+                } else {
+                    // 回答後：正解の英文(0.9倍) → 解説文(1.0倍) の順に読み上げる
+                    let textToSpeak = "";
+                    if (q.options[q.answer] === "不要") {
+                        textToSpeak = q.q.replace(/\(　\)\s*/g, ""); // 括弧と直後のスペースを消す
+                    } else {
+                        textToSpeak = q.q.replace(/\(　\)/g, q.options[q.answer]);
+                    }
+                    
+                    // 1. 正解の英文を英語で読む (少しゆっくり: 0.9倍)
+                    await speakTextAsync(textToSpeak, 'en-US', 0.9);
+                    
+                    // 2. 解説文を日本語で読む (自然さを保ちつつテンポアップ: 1.3倍)
+                    await speakTextAsync(q.exp, 'ja-JP', 1.3);
+                }
+            };
+
+            const [progress, setProgress] = useState(() => {
+                const saved = localStorage.getItem('englishAppProgress');
+                return saved ? JSON.parse(saved) : { day1: false, day2: false, day3: false, day4: false, day5: false };
+            });
+
+            const [mistakes, setMistakes] = useState(() => {
+                const saved = localStorage.getItem('englishAppMistakes');
+                return saved ? JSON.parse(saved) : [];
+            });
+
+            const [savedState, setSavedState] = useState(() => {
+                const saved = localStorage.getItem('englishAppSavedQuiz');
+                return saved ? JSON.parse(saved) : null;
+            });
+
+            const saveProgress = (day) => {
+                const newProgress = { ...progress, [day]: true };
+                setProgress(newProgress);
+                localStorage.setItem('englishAppProgress', JSON.stringify(newProgress));
+            };
+
+            const saveCurrentState = (day, qs, index, sc, mode) => {
+                const state = { day, questions: qs, currentIndex: index, score: sc, mode };
+                setSavedState(state);
+                localStorage.setItem('englishAppSavedQuiz', JSON.stringify(state));
+            };
+
+            const clearSavedState = () => {
+                setSavedState(null);
+                localStorage.removeItem('englishAppSavedQuiz');
+            };
+
+            const startQuiz = (day) => {
+                window.speechSynthesis.cancel();
+                setSelectedDay(day);
+                let qs = [];
+                if (day === 'day5') {
+                    // Day5: 1~4の総合(ランダム20問)
+                    const allQuestions = [...quizData.day1, ...quizData.day2, ...quizData.day3, ...quizData.day4];
+                    qs = allQuestions.sort(() => 0.5 - Math.random()).slice(0, 20);
+                } else {
+                    qs = quizData[day];
+                }
+                setQuestions(qs);
+                setCurrentIndex(0);
+                setScore(0);
+                setShowExp(false);
+                setSelectedOption(null);
+                setScreen('quiz');
+                saveCurrentState(day, qs, 0, 0, 'quiz');
+            };
+
+            const startReview = () => {
+                if (mistakes.length === 0) return;
+                window.speechSynthesis.cancel();
+                const qs = [...mistakes];
+                setSelectedDay('review');
+                setQuestions(qs);
+                setCurrentIndex(0);
+                setScore(0);
+                setShowExp(false);
+                setSelectedOption(null);
+                setScreen('review');
+                saveCurrentState('review', qs, 0, 0, 'review');
+            };
+
+            const resumeQuiz = () => {
+                if (savedState) {
+                    window.speechSynthesis.cancel();
+                    setSelectedDay(savedState.day);
+                    setQuestions(savedState.questions);
+                    setCurrentIndex(savedState.currentIndex);
+                    setScore(savedState.score);
+                    setShowExp(false);
+                    setSelectedOption(null);
+                    setScreen(savedState.mode);
+                }
+            };
+
+            const goHome = () => {
+                window.speechSynthesis.cancel();
+                if (screen === 'quiz' || screen === 'review') {
+                    if (showExp) {
+                        if (currentIndex + 1 < questions.length) {
+                            saveCurrentState(selectedDay, questions, currentIndex + 1, score, screen);
+                        } else {
+                            clearSavedState();
+                        }
+                    } else {
+                        saveCurrentState(selectedDay, questions, currentIndex, score, screen);
+                    }
+                }
+                setScreen('home');
+            };
+
+            const handleAnswer = (index) => {
+                if (showExp) return;
+                setSelectedOption(index);
+                const currentQ = questions[currentIndex];
+                const isCorrect = index === currentQ.answer;
+
+                let newScore = score;
+                if (isCorrect) {
+                    newScore = score + 1;
+                    setScore(newScore);
+                    if (screen === 'review') {
+                        // 復習で正解したらストックから削除
+                        const newMistakes = mistakes.filter(m => m.q !== currentQ.q);
+                        setMistakes(newMistakes);
+                        localStorage.setItem('englishAppMistakes', JSON.stringify(newMistakes));
+                    }
+                } else {
+                    // 不正解ならストックに追加 (重複防止)
+                    if (!mistakes.some(m => m.q === currentQ.q)) {
+                        const newMistakes = [...mistakes, currentQ];
+                        setMistakes(newMistakes);
+                        localStorage.setItem('englishAppMistakes', JSON.stringify(newMistakes));
+                    }
+                }
+                setShowExp(true);
+            };
+
+            const nextQuestion = () => {
+                window.speechSynthesis.cancel(); // 次へ行く時に音声を止める
+                if (currentIndex + 1 < questions.length) {
+                    const nextIndex = currentIndex + 1;
+                    setCurrentIndex(nextIndex);
+                    setShowExp(false);
+                    setSelectedOption(null);
+                    saveCurrentState(selectedDay, questions, nextIndex, score, screen);
+                } else {
+                    if (screen === 'quiz' && selectedDay !== 'review') {
+                        saveProgress(selectedDay);
+                    }
+                    clearSavedState();
+                    setScreen('result');
+                }
+            };
+
+            // 全体の進捗状況を計算
+            const totalDays = 5;
+            const completedDays = Object.values(progress).filter(Boolean).length;
+            const overallProgress = Math.round((completedDays / totalDays) * 100);
+
+            if (screen === 'home') {
+                return (
+                    <div className="fixed inset-0 app-container flex flex-col items-center justify-center p-4 sm:p-8 fade-in">
+                        <div className="glass-card rounded-3xl shadow-2xl max-w-2xl w-full flex flex-col h-full max-h-[850px] overflow-hidden">
+                            {/* ヘッダー部分 */}
+                            <div className="p-6 sm:p-8 bg-gradient-to-br from-indigo-50 to-white border-b border-indigo-100 shrink-0">
+                                <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-2">
+                                    <div className="text-center sm:text-left">
+                                        <h1 className="text-3xl sm:text-4xl font-black text-indigo-900 tracking-tight drop-shadow-sm">
+                                            全統高1英語 <span className="text-indigo-500">5Days</span>
+                                        </h1>
+                                        <p className="text-sm sm:text-base text-slate-500 font-medium mt-1">直前対策！頻出の「語彙・文法・語法」をマスター</p>
+                                    </div>
+                                    <button 
+                                        onClick={startReview}
+                                        disabled={mistakes.length === 0}
+                                        className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 transition-all font-bold text-sm sm:text-base ${mistakes.length > 0 ? 'bg-rose-50 border-rose-200 hover:border-rose-400 text-rose-900 hover:shadow-md cursor-pointer transform hover:-translate-y-1' : 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-60'}`}
+                                        title={mistakes.length === 0 ? "間違えた問題はありません" : "間違えた問題をまとめて復習"}
+                                    >
+                                        <i className="fa-solid fa-fire-flame-curved"></i>
+                                        <span>弱点克服</span>
+                                        <span className={`px-2 py-0.5 rounded-full text-xs border ${mistakes.length > 0 ? 'bg-white text-rose-600 border-rose-100' : 'bg-slate-100 border-slate-200'}`}>
+                                            {mistakes.length}問
+                                        </span>
+                                    </button>
+                                </div>
+                                
+                                {/* 全体のプログレス */}
+                                <div className="mt-5">
+                                    <div className="flex justify-between text-sm font-bold text-indigo-800 mb-2">
+                                        <span>学習進捗</span>
+                                        <span>{overallProgress}%</span>
+                                    </div>
+                                    <div className="w-full bg-indigo-100 rounded-full h-3 shadow-inner overflow-hidden">
+                                        <div className="bg-indigo-500 h-full rounded-full transition-all duration-1000 ease-out" style={{ width: `${overallProgress}%` }}></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* スクロール可能なコンテンツエリア */}
+                            <div className="p-6 sm:p-8 flex-1 overflow-y-auto space-y-4">
+                                {savedState && (
+                                    <button 
+                                        onClick={resumeQuiz}
+                                        className="w-full flex items-center justify-center p-4 bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200 text-amber-900 font-bold rounded-2xl hover:shadow-lg transition-all transform hover:-translate-y-1"
+                                    >
+                                        <i className="fa-solid fa-play-circle text-xl mr-2 text-amber-600"></i>
+                                        {savedState.mode === 'review' ? '復習の続きから再開' : `${savedState.day.toUpperCase()} の続きから再開`}
+                                    </button>
+                                )}
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-2">
+                                    {[
+                                        { id: 'day1', title: 'Day 1', desc: '他動詞と自動詞の罠', icon: 'fa-shoe-prints' },
+                                        { id: 'day2', title: 'Day 2', desc: '不定詞・動名詞と前置詞to', icon: 'fa-arrows-split-up-and-left' },
+                                        { id: 'day3', title: 'Day 3', desc: '頻出の句動詞・イディオム', icon: 'fa-puzzle-piece' },
+                                        { id: 'day4', title: 'Day 4', desc: '名詞定義と文法の例外', icon: 'fa-book-skull' },
+                                        { id: 'day5', title: 'Day 5', desc: '総合テスト (ランダム20問)', icon: 'fa-crown', isFinal: true },
+                                    ].map((day) => (
+                                        <button 
+                                            key={day.id}
+                                            onClick={() => startQuiz(day.id)}
+                                            className={`flex flex-col text-left p-4 sm:p-5 rounded-2xl border-2 transition-all hover:shadow-md transform hover:-translate-y-1 ${day.isFinal ? 'sm:col-span-2 bg-gradient-to-r from-indigo-600 to-violet-600 border-transparent text-white shadow-indigo-500/30 mt-2' : progress[day.id] ? 'bg-indigo-50 border-indigo-200 text-indigo-900' : 'bg-white border-slate-200 hover:border-indigo-400 text-slate-800'}`}
+                                        >
+                                            <div className="flex justify-between items-start w-full mb-2">
+                                                <span className={`font-black text-sm tracking-wider ${day.isFinal ? 'text-indigo-200' : 'text-slate-500'}`}>{day.title}</span>
+                                                {progress[day.id] && !day.isFinal && <i className="fa-solid fa-circle-check text-indigo-500 text-xl"></i>}
+                                                {progress[day.id] && day.isFinal && <i className="fa-solid fa-circle-check text-white text-xl drop-shadow-md"></i>}
+                                            </div>
+                                            <div className="flex items-center">
+                                                <i className={`fa-solid ${day.icon} w-6 text-center mr-3 text-xl ${day.isFinal ? 'text-yellow-300 drop-shadow-md' : 'text-indigo-400'}`}></i>
+                                                <span className={`font-bold ${day.isFinal ? 'text-lg tracking-wide' : ''}`}>{day.desc}</span>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (screen === 'quiz' || screen === 'review') {
+                const q = questions[currentIndex];
+                return (
+                    <div className="fixed inset-0 app-container flex flex-col items-center justify-center p-2 sm:p-6 fade-in">
+                        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl flex flex-col h-full max-h-[850px] overflow-hidden border border-slate-200 relative">
+                            
+                            {/* 上部プログレスバー（細い線） */}
+                            <div className="absolute top-0 left-0 h-1.5 bg-indigo-50 w-full z-10">
+                                <div 
+                                    className="h-full bg-indigo-500 transition-all duration-300 ease-out" 
+                                    style={{ width: `${((currentIndex) / questions.length) * 100}%` }}
+                                ></div>
+                            </div>
+
+                            {/* ヘッダー (shrink-0) */}
+                            <div className="flex justify-between items-center p-4 sm:px-6 sm:py-5 border-b border-slate-100 bg-white shrink-0 mt-1.5">
+                                <button onClick={goHome} className="text-slate-400 hover:text-slate-700 transition-colors flex items-center font-bold text-sm bg-slate-50 hover:bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
+                                    <i className="fa-solid fa-arrow-left mr-2"></i>中断
+                                </button>
+                                <div className="font-black text-xs sm:text-sm text-indigo-800 bg-indigo-50 px-4 py-2 rounded-full border border-indigo-100 shadow-sm flex items-center tracking-wide">
+                                    <i className="fa-solid fa-layer-group mr-2 text-indigo-400"></i>
+                                    {selectedDay === 'review' ? '復習' : selectedDay.toUpperCase()} 
+                                    <span className="mx-2 text-indigo-200">|</span> 
+                                    Q {currentIndex + 1} / {questions.length}
+                                </div>
+                            </div>
+                            
+                            {/* コンテンツエリア (flex-1, overflow-y-auto) */}
+                            <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col bg-slate-50/50">
+                                
+                                {/* 問題文カード */}
+                                <div className="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 relative overflow-hidden">
+                                    <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-400"></div>
+                                    <h2 className="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed pl-2">
+                                        {q.q}
+                                    </h2>
+                                    <button 
+                                        onClick={() => playAudio(q, showExp)}
+                                        className="self-end sm:self-auto shrink-0 w-12 h-12 bg-indigo-50 border border-indigo-100 text-indigo-600 rounded-full hover:bg-indigo-100 hover:text-indigo-700 transition-all shadow-sm flex items-center justify-center active:scale-90"
+                                        title="発音と解説を聞く"
+                                    >
+                                        <i className="fa-solid fa-volume-high text-xl"></i>
+                                    </button>
+                                </div>
+
+                                {/* 選択肢 (PCでは2列グリッド) */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-2 shrink-0">
+                                    {q.options.map((opt, idx) => {
+                                        let btnClass = "option-btn w-full p-4 sm:p-5 text-left rounded-2xl border-2 font-bold text-lg flex items-center transition-all ";
+                                        if (!showExp) {
+                                            btnClass += "border-slate-200 hover:border-indigo-400 text-slate-700 bg-white shadow-sm hover:shadow-md cursor-pointer";
+                                        } else {
+                                            if (idx === q.answer) {
+                                                btnClass += "bg-emerald-50 border-emerald-400 text-emerald-800 shadow-sm";
+                                            } else if (idx === selectedOption) {
+                                                btnClass += "bg-rose-50 border-rose-300 text-rose-700 opacity-90";
+                                            } else {
+                                                btnClass += "border-slate-100 bg-slate-50 text-slate-400 opacity-50";
+                                            }
+                                        }
+                                        return (
+                                            <button 
+                                                key={idx} 
+                                                onClick={() => handleAnswer(idx)}
+                                                disabled={showExp}
+                                                className={btnClass}
+                                            >
+                                                <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-black mr-3 shrink-0 ${showExp && idx === q.answer ? 'bg-emerald-200 text-emerald-800' : showExp && idx === selectedOption ? 'bg-rose-200 text-rose-800' : 'bg-slate-100 text-slate-400'}`}>
+                                                    {String.fromCharCode(65 + idx)} {/* A, B, C, D */}
+                                                </span>
+                                                {opt}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* 解説エリア */}
+                                {showExp && (
+                                    <div className="mt-4 sm:mt-6 fade-in bg-white p-5 sm:p-6 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden shrink-0">
+                                        <div className={`absolute top-0 left-0 w-1.5 h-full ${selectedOption === q.answer ? 'bg-emerald-500' : 'bg-rose-500'}`}></div>
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
+                                            {selectedOption === q.answer ? 
+                                                <span className="text-emerald-600 font-black flex items-center text-lg sm:text-xl bg-emerald-50 px-3 py-1 rounded-lg w-fit">
+                                                    <i className="fa-solid fa-check-circle mr-2"></i>EXCELLENT!
+                                                </span> : 
+                                                <span className="text-rose-500 font-black flex items-center text-lg sm:text-xl bg-rose-50 px-3 py-1 rounded-lg w-fit">
+                                                    <i className="fa-solid fa-xmark-circle mr-2"></i>OOPS...
+                                                </span>
+                                            }
+                                            <span className="text-indigo-500 font-bold text-xs sm:text-sm bg-indigo-50 px-3 py-1 rounded-full w-fit">
+                                                <i className="fa-solid fa-lightbulb mr-1"></i>解説
+                                            </span>
+                                        </div>
+                                        <div className="text-slate-700 leading-relaxed font-bold text-sm sm:text-base pl-1 mt-2">
+                                            {q.exp}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* フッター（次へボタン）(shrink-0) */}
+                            {showExp && (
+                                <div className="p-4 sm:p-6 border-t border-slate-200 bg-white shrink-0 fade-in z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                                    <button 
+                                        onClick={nextQuestion}
+                                        className="w-full btn-primary font-black py-4 sm:py-5 rounded-2xl text-lg flex items-center justify-center tracking-widest"
+                                    >
+                                        {currentIndex + 1 === questions.length ? '結果を見る' : '次の問題へ'} 
+                                        <i className={`fa-solid ${currentIndex + 1 === questions.length ? 'fa-flag-checkered' : 'fa-arrow-right'} ml-3`}></i>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (screen === 'result') {
+                const percentage = Math.round((score / questions.length) * 100);
+                const isReview = selectedDay === 'review';
+                
+                let message = "";
+                let subMessage = "";
+                let icon = "";
+                let color = "";
+
+                if (percentage === 100) {
+                    message = isReview ? "弱点克服完了！" : "PERFECT!!";
+                    subMessage = isReview ? "素晴らしい！見事に苦手を潰しました。" : "完璧です！この調子で本番に臨みましょう！";
+                    icon = "fa-crown";
+                    color = "text-yellow-400";
+                } else if (percentage >= 80) {
+                    message = "GREAT JOB!";
+                    subMessage = "あともう少し！間違えた問題を復習しよう。";
+                    icon = "fa-medal";
+                    color = "text-indigo-400";
+                } else {
+                    message = "KEEP TRYING!";
+                    subMessage = "伸びしろたっぷり！\nホーム画面から「弱点克服」に挑戦しよう。";
+                    icon = "fa-fire-flame-curved";
+                    color = "text-rose-400";
+                }
+
+                return (
+                    <div className="fixed inset-0 app-container flex items-center justify-center p-4 fade-in">
+                        <div className="glass-card rounded-3xl shadow-2xl p-8 sm:p-10 max-w-md w-full text-center flex flex-col items-center border border-white">
+                            <div className="mb-6 relative">
+                                <div className={`absolute inset-0 ${color.replace('text-', 'bg-')} blur-2xl opacity-30 rounded-full`}></div>
+                                <i className={`fa-solid ${icon} text-7xl ${color} relative z-10 drop-shadow-xl transform hover:scale-110 transition-transform`}></i>
+                            </div>
+                            <h2 className="text-3xl font-black text-slate-800 mb-2 tracking-tight">{message}</h2>
+                            <p className="text-sm font-bold text-slate-500 mb-8 whitespace-pre-line leading-relaxed">{subMessage}</p>
+                            
+                            <div className="w-full bg-white rounded-2xl p-6 mb-8 border border-slate-100 shadow-sm relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-2 h-full bg-indigo-500"></div>
+                                <p className="text-slate-400 font-black text-xs sm:text-sm mb-1 uppercase tracking-widest">Score</p>
+                                <div className="flex items-end justify-center mb-1 gap-1">
+                                    <span className="text-6xl font-black text-indigo-600 leading-none">{percentage}</span>
+                                    <span className="text-2xl font-bold text-indigo-400 mb-1">%</span>
+                                </div>
+                                <p className="text-sm text-slate-500 font-bold mt-3 bg-slate-50 py-2 rounded-lg">
+                                    {score} / {questions.length}問 正解
+                                </p>
+                            </div>
+
+                            <button 
+                                onClick={() => setScreen('home')}
+                                className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 sm:py-5 rounded-2xl transition-all shadow-lg active:scale-95 flex items-center justify-center text-lg"
+                            >
+                                <i className="fa-solid fa-house mr-3"></i>ホームに戻る
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
